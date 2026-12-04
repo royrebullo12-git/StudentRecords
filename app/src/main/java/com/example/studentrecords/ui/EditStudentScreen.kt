@@ -5,10 +5,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.data.Student
+import com.example.studentrecords.util.validateStudent
 
 @Composable
 fun EditStudentScreen(viewModel: StudentViewModel, studentId: Int, onDone: () -> Unit) {
@@ -16,6 +18,7 @@ fun EditStudentScreen(viewModel: StudentViewModel, studentId: Int, onDone: () ->
     var name by remember { mutableStateOf("") }
     var course by remember { mutableStateOf("") }
     var year by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(studentId) {
         val s = viewModel.getStudent(studentId)
@@ -40,5 +43,21 @@ fun EditStudentScreen(viewModel: StudentViewModel, studentId: Int, onDone: () ->
         OutlinedTextField(value = year, onValueChange = { year = it },
             label = { Text("Year level") }, modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+
+        error?.let { Text(it, color = Color.Red) }
+
+        Button(onClick = {
+            val message = validateStudent(name, course, year)
+            if (message != null) {
+                error = message
+            } else {
+                student?.let {
+                    viewModel.updateStudent(
+                        it.copy(name = name.trim(), course = course.trim(), yearLevel = year.toInt())
+                    )
+                }
+                onDone()
+            }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Save") }
     }
 }
