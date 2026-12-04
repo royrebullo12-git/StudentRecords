@@ -4,44 +4,43 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import androidx.compose.runtime.*
+import com.example.studentrecords.ui.*
 import com.example.studentrecords.ui.theme.StudentRecordsTheme
 
+sealed class Screen {
+    data object List : Screen()
+    data object Add : Screen()
+    data class Edit(val id: Int) : Screen()
+}
+
 class MainActivity : ComponentActivity() {
+    private val viewModel: StudentViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             StudentRecordsTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                var screen by remember { mutableStateOf<Screen>(Screen.List) }
+                when (val current = screen) {
+                    Screen.List -> StudentListScreen(
+                        viewModel = viewModel,
+                        onAddClick = { screen = Screen.Add },
+                        onStudentClick = { id -> screen = Screen.Edit(id) }
+                    )
+                    Screen.Add -> AddStudentScreen(
+                        viewModel = viewModel,
+                        onDone = { screen = Screen.List }
+                    )
+                    is Screen.Edit -> EditStudentScreen(
+                        viewModel = viewModel,
+                        studentId = current.id,
+                        onDone = { screen = Screen.List }
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StudentRecordsTheme {
-        Greeting("Android")
     }
 }
