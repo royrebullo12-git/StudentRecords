@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
+import com.example.studentrecords.data.Student
+import com.example.studentrecords.util.validateStudent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +38,23 @@ fun AddStudentScreen(viewModel: StudentViewModel, onDone: () -> Unit) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    // Check the input first
+                    val message = validateStudent(name, course, year)
+                    if (message != null) {
+                        error = message // show the error, save nothing
+                    } else {
+                        viewModel.addStudent(
+                            Student(
+                                name = name.trim(),
+                                course = course.trim(),
+                                yearLevel = year.toInt()
+                            )
+                        )
+                        onDone() // go back to the list
+                    }
+                }) { Text("Save") }
+
                 OutlinedButton(onClick = onDone) { Text("Cancel") }
             }
         }
