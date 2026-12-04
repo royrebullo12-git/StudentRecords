@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
+import com.example.studentrecords.data.Student
 
 @Composable
 fun StudentListScreen(
@@ -18,6 +19,7 @@ fun StudentListScreen(
 ) {
     val students by viewModel.students.collectAsState()
     val searchText by viewModel.searchText.collectAsState()
+    var selectedStudent by remember { mutableStateOf<Student?>(null) }
 
     Column(
         modifier = Modifier
@@ -56,21 +58,69 @@ fun StudentListScreen(
                 else "No matching students found"
             )
         } else {
-            LazyColumn {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 items(students, key = { it.id }) { student ->
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(student.name)
+                            Text(
+                                student.name,
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             Text("Course: ${student.course}")
                             Text("Year Level: ${student.yearLevel}")
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = { onStudentClick(student.id) }
+                                ) {
+                                    Text("Edit")
+                                }
+
+                                OutlinedButton(
+                                    onClick = { selectedStudent = student }
+                                ) {
+                                    Text("Delete")
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    selectedStudent?.let { student ->
+        AlertDialog(
+            onDismissRequest = { selectedStudent = null },
+            title = { Text("Delete Student") },
+            text = {
+                Text("Are you sure you want to delete ${student.name}?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteStudent(student)
+                        selectedStudent = null
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { selectedStudent = null }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
