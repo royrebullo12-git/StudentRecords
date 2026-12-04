@@ -17,6 +17,7 @@ fun StudentListScreen(
     onStudentClick: (Int) -> Unit
 ) {
     val students by viewModel.students.collectAsState()
+    val searchText by viewModel.searchText.collectAsState()
 
     Column(
         modifier = Modifier
@@ -37,10 +38,23 @@ fun StudentListScreen(
             Text("Add Student")
         }
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = searchText,
+            onValueChange = { viewModel.searchText.value = it },
+            label = { Text("Search by name or course") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         if (students.isEmpty()) {
-            Text("No records yet")
+            Text(
+                if (searchText.isBlank()) "No records yet"
+                else "No matching students found"
+            )
         } else {
             LazyColumn {
                 items(students, key = { it.id }) { student ->
